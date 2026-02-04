@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>LamanAja - Target Tabungan</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+    }
+    table {
+      width: 100%;
+      max-width: 900px;
+      margin: auto;
+      border-collapse: collapse;
+      background: #fff;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: center;
+    }
+    th {
+      background: #eee;
+    }
+    td[contenteditable] {
+      cursor: text;
+    }
+    .minus { color: red; }
+    .plus { color: green; }
+  </style>
+</head>
+<body>
+
+<h1>Target Tabungan 90 Hari</h1>
+
+<table id="tabel">
+  <tr>
+    <th>Hari</th>
+    <th>DITABUNG</th>
+    <th>TARGET IDEAL</th>
+    <th>TOTAL</th>
+    <th>CATATAN</th>
+  </tr>
+</table>
+
+<p style="text-align:center;color:#666;margin-top:10px">
+  Target harian: <b>50.000</b><br>
+  Baris dihitung hanya jika DITABUNG diisi
+</p>
+
+<script>
+  const TARGET_HARIAN = 50000;
+  const tabel = document.getElementById("tabel");
+
+  // buat 90 baris kosong
+  for (let i = 1; i <= 90; i++) {
+    const row = tabel.insertRow();
+    row.innerHTML = `
+      <td>${i}</td>
+      <td contenteditable="true" class="ditabung"></td>
+      <td class="target"></td>
+      <td class="total"></td>
+      <td class="catatan"></td>
+    `;
+  }
+
+  function hitung() {
+    let totalTabungan = 0;
+    let hariAktif = 0;
+
+    for (let i = 1; i < tabel.rows.length; i++) {
+      const row = tabel.rows[i];
+      const ditabungText = row.querySelector(".ditabung").innerText.trim();
+      const targetCell = row.querySelector(".target");
+      const totalCell = row.querySelector(".total");
+      const catatanCell = row.querySelector(".catatan");
+
+      if (ditabungText === "") {
+        // kalau belum diisi → kosong semua
+        targetCell.innerText = "";
+        totalCell.innerText = "";
+        catatanCell.innerText = "";
+        catatanCell.className = "catatan";
+        continue;
+      }
+
+      hariAktif++;
+      const ditabung = parseInt(ditabungText.replace(/\D/g,'')) || 0;
+      totalTabungan += ditabung;
+
+      const targetIdeal = hariAktif * TARGET_HARIAN;
+      const catatan = totalTabungan - targetIdeal;
+
+      targetCell.innerText = targetIdeal;
+      totalCell.innerText = totalTabungan;
+      catatanCell.innerText = catatan;
+      catatanCell.className = "catatan " + (catatan < 0 ? "minus" : "plus");
+    }
+  }
+
+  tabel.addEventListener("input", hitung);
+</script>
+
+</body>
+</html>
